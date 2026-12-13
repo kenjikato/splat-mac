@@ -2,80 +2,57 @@
 #
 # Simple shell script for installing SPLAT! and associated utilities.
 # Written by John A. Magliacane, KD2BD April 2002.  Updated March 2009.
-#
+# December 2026: PREFIX/BINDIR support, creates missing directories,
+#                installs bearing, and no longer requires root when the
+#                target is writable.
 
-install_citydecoder()
-{
-	cp citydecoder /usr/local/bin
-	echo "citydecoder installed!"
-}
+PREFIX=${PREFIX:-/usr/local}
+BINDIR=${BINDIR:-$PREFIX/bin}
 
-install_usgs2sdf()
+install_one()
 {
-	cp usgs2sdf /usr/local/bin
-	echo "usgs2sdf installed!"
+	if [ -x "$1" ]; then
+		cp "$1" "$BINDIR/"
+		echo "$1 installed!"
+	else
+		echo "$1 not built -- skipped."
+	fi
 }
 
 install_srtm2sdf()
 {
-	cp srtm2sdf /usr/local/bin
-	rm -f /usr/local/bin/srtm2sdf-hd
-	ln -s /usr/local/bin/srtm2sdf /usr/local/bin/srtm2sdf-hd
-	echo "srtm2sdf and srtm2sdf-hd installed!"
+	if [ -x srtm2sdf ]; then
+		cp srtm2sdf "$BINDIR/"
+		rm -f "$BINDIR/srtm2sdf-hd"
+		ln -s "$BINDIR/srtm2sdf" "$BINDIR/srtm2sdf-hd"
+		echo "srtm2sdf and srtm2sdf-hd installed!"
+	else
+		echo "srtm2sdf not built -- skipped."
+	fi
 }
-
-install_fontdata()
-{
-	cp fontdata /usr/local/bin
-	echo "fontdata installed!"
-}
-
-whoami=`whoami`
-
-if [ "$whoami" != "root" ]; then
-	echo "Sorry, $whoami.  You need to be 'root' to install this software.  :-("
-fi
 
 if [ "$#" = "0" ]; then
-	echo "Usage: ./install  { citydecoder, srtm2sdf, usgs2sdf, fontdata, all }"
-else 
-
-	if [ "$1" = "citydecoder" ] && [ "$whoami" = "root" ] && [ -x citydecoder ]; then
-		install_citydecoder
-	fi
-
-	if [ "$1" = "srtm2sdf" ] && [ "$whoami" = "root" ] && [ -x srtm2sdf ]; then
-		install_srtm2sdf
-	fi
-
-	if [ "$1" = "usgs2sdf" ] && [ "$whoami" = "root" ] && [ -x usgs2sdf ]; then
-		install_usgs2sdf
-	fi
-
-	if [ "$1" = "fontdata" ] && [ "$whoami" = "root" ] && [ -x fontdata ]; then
-		install_fontdata
-	fi
-
-	if [ "$1" = "all" ]  && [ "$whoami" = "root" ]; then
-		if [ -x citydecoder ]; then
-			install_citydecoder
-		fi
-
-		if [ -x srtm2sdf ]; then
-			install_srtm2sdf
-		fi
-
-		if [ -x usgs2sdf ]; then
-			install_usgs2sdf
-		fi
-
-		if [ -x fontdata ]; then
-			install_fontdata
-		fi
-	fi
-
-	if [ "$1" != "citydecoder" ] && [ "$1" != "srtm2sdf" ] && [ "$1" != "usgs2sdf" ] && [ "$1" != "fontdata" ] && [ "$1" != "all" ]; then
-		echo "Usage: install { citydecoder, srtm2sdf, usgs2sdf, fontdata, all }"
-	fi
+	echo "Usage: ./install  { citydecoder, srtm2sdf, usgs2sdf, fontdata, bearing, all }"
+	exit 1
 fi
 
+mkdir -p "$BINDIR" 2>/dev/null
+if [ ! -w "$BINDIR" ]; then
+	echo "Sorry, `whoami`.  You can't write to $BINDIR."
+	echo "Run with sudo, or set PREFIX to a directory you own."
+	exit 1
+fi
+
+case "$1" in
+	citydecoder|usgs2sdf|fontdata|bearing) install_one "$1" ;;
+	srtm2sdf) install_srtm2sdf ;;
+	all)
+		install_one citydecoder
+		install_srtm2sdf
+		install_one usgs2sdf
+		install_one fontdata
+		install_one bearing
+		echo "utils installed to $BINDIR"
+		;;
+	*) echo "Usage: ./install { citydecoder, srtm2sdf, usgs2sdf, fontdata, bearing, all }"; exit 1 ;;
+esac

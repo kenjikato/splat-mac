@@ -8,6 +8,7 @@
 
 ans=""
 whoami=`whoami`
+os=`uname -s`
 
 until [ "$ans" = "2" ] || [ "$ans" = "3" ] || [ "$ans" = "4" ] || [ "$ans" = "5" ] || [ "$ans" = "6" ] || [ "$ans" = "7" ] || [ "$ans" = "8" ]; do
 
@@ -94,6 +95,11 @@ until [ "$ans" = "0" ] || [ "$ans" = "1" ] || [ "$ans" = "2" ] || [ "$ans" = "3"
 	echo -e "\t   (7)  7 x 7 Degrees  --------- 2565 Megabytes minimum"
 	echo -e "\t   (8)  8 x 8 Degrees  --------- 3330 Megabytes minimum"
 	echo -e "\t   (0)  None of the above.  Do not build SPLAT! HD.\n"
+	if [ "$os" = "Darwin" ]; then
+		echo -e "\t   macOS note: choices 7 and 8 need more than 2 GB of"
+		echo -e "\t   static data, which macOS toolchains may refuse to link."
+		echo -e "\t   Choose 6 or lower unless you know your toolchain copes.\n"
+	fi
 	echo -n "Your choice: "
 	read ans
 done
@@ -157,10 +163,13 @@ if [ "$whoami" = "root" ]; then
 	./install all
 else
 	echo
-	echo "To install SPLAT! and its associated utilities, please"
-	echo "su to 'root' and execute the install script as follows:"
+	echo "To install SPLAT! and its associated utilities into /usr/local:"
 	echo
-	echo -e "\t./install all"
+	echo -e "\tsudo ./install all"
+	echo
+	echo "or, to install into your home directory without sudo:"
+	echo
+	echo -e "\tPREFIX=\$HOME/.local ./install all"
 fi
 echo
 echo "Don't forget to read the documentation under the docs directory"

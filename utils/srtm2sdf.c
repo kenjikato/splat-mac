@@ -433,8 +433,7 @@ int ReadUSGS()
 	return (LoadSDF(usgs_filename));
 }
 
-void average_terrain(y,x,z)
-int x, y, z;
+void average_terrain(int y, int x, int z)
 {
 	long accum;
 	int temp=0, count, bad_value;

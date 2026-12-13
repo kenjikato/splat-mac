@@ -43,12 +43,11 @@
 #include <string.h>
 #include <stdlib.h>
 
-int main(argc,argv)
-char argc, *argv[];
+int main(int argc, char *argv[])
 {
 	int x, y, z;
 	long attributefile_id, coordinatefile_id;
-	char string[80], name[80], attributefilename[15], coordinatefilename[15];
+	char string[80], name[80], attributefilename[1024], coordinatefilename[1024];
 	double lat, lon;
 	FILE *attributefile=NULL, *coordinatefile=NULL;
 
@@ -60,8 +59,8 @@ char argc, *argv[];
 
 	for (z=1; z<argc; z++)
 	{
-		sprintf(attributefilename,"%s_d00a.dat",argv[z]);
-		sprintf(coordinatefilename,"%s_d00.dat",argv[z]);
+		snprintf(attributefilename,sizeof(attributefilename),"%s_d00a.dat",argv[z]);
+		snprintf(coordinatefilename,sizeof(coordinatefilename),"%s_d00.dat",argv[z]);
 
 		attributefile=fopen(attributefilename,"r");
 		coordinatefile=fopen(coordinatefilename,"r");
@@ -133,7 +132,7 @@ char argc, *argv[];
 				do
 				{
 					string[0]=0;
-					fscanf(coordinatefile,"%80s",string);
+					fscanf(coordinatefile,"%79s",string);
 
 				} while (strncmp(string,"END",3)!=0 && feof(coordinatefile)==0);
 

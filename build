@@ -2,23 +2,40 @@
 #
 # Simple shell script for building SPLAT! and associated utilities.
 # Written by John A. Magliacane, KD2BD May 2002 -- Last update: February 2014
+# macOS (Intel + Apple Silicon) support added December 2026.
 #
 
 cpu=`uname -m`
+os=`uname -s`
 model=""
+march=""
 
-if [ "$cpu" = "x86_64" ]; then
-        cpu="x86-64"
-	model="-mcmodel=medium"
+# Pick a C++ compiler: honour $CXX, else g++ (on macOS this is Apple clang).
+CXX=${CXX:-g++}
 
-	if [[ `uname -a` =~ Darwin ]]; then
-		model="";   ## for Mac OSX  ## J.V.
-	fi
-
-elif [ "$cpu" = "sun4u" ]; then
-	cpu=""
+if [ "$os" = "Darwin" ]; then
+	# macOS: Apple clang rejects -march=arm64 and does not support
+	# -mcmodel=medium, and ld64 treats -s as obsolete.  Leave them out.
+	march=""
 	model=""
+	strip=""
+else
+	strip="-s"
+	if [ "$cpu" = "x86_64" ]; then
+		march="-march=x86-64"
+		model="-mcmodel=medium"
+	elif [ "$cpu" = "sun4u" ]; then
+		march=""
+		model=""
+	elif [ "$cpu" = "aarch64" ] || [ "$cpu" = "arm64" ]; then
+		march=""
+		model=""
+	else
+		march="-march=$cpu"
+	fi
 fi
+
+CXXFLAGS="-O2 $strip -fomit-frame-pointer -ffast-math -pipe $march $model"
 
 build_splat()
 {
@@ -32,8 +49,9 @@ build_splat()
 		cp std-parms.h splat.h
 	fi
 
+	rm -f splat
 	echo -n "Compiling SPLAT!... "
-	g++ -O2 -s -fomit-frame-pointer -ffast-math -pipe -march=$cpu $model itwom3.0.cpp splat.cpp -lm -lbz2 -o splat
+	$CXX $CXXFLAGS itwom3.0.cpp splat.cpp -lm -lbz2 -o splat
 
 	if [ -x splat ]; then
 		echo "Done!"
@@ -43,8 +61,9 @@ build_splat()
 
 	if [ -r hd-parms.h ]; then
 		cp hd-parms.h splat.h
+		rm -f splat-hd
 		echo -n "Compiling SPLAT! HD... "
-		g++ -O2 -s -fomit-frame-pointer -ffast-math -pipe -march=$cpu $model itwom3.0.cpp splat.cpp -lm -lbz2 -o splat-hd
+		$CXX $CXXFLAGS itwom3.0.cpp splat.cpp -lm -lbz2 -o splat-hd
 
 		if [ -x splat-hd ]; then
 			echo "Done!"

@@ -1,0 +1,14 @@
+# build products
+/.build/
+/splat
+/splat-hd
+/splat.h
+/std-parms.h
+/hd-parms.h
+/utils/citydecoder
+/utils/usgs2sdf
+/utils/srtm2sdf
+/utils/srtm2sdf-hd
+/utils/fontdata
+/utils/bearing
+.DS_Store
